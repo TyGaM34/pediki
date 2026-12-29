@@ -223,60 +223,151 @@
     50% { opacity: 0.5; transform: scale(1.05); }
   }
 
-  #final {
+  /* ===== ВИНЛОКЕР ===== */
+  #locker {
     position: fixed;
     inset: 0;
-    background: #000;
-    z-index: 10002;
+    z-index: 10004;
     display: none;
+    background: #000;
+    overflow: hidden;
+    cursor: none;
+  }
+  #locker.active { display: block; }
+
+  #locker .blink-layer {
+    position: absolute;
+    inset: 0;
+    background: #8b0000;
+    opacity: 0;
+    animation: lockerBlink 0.6s infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  @keyframes lockerBlink {
+    0%, 100% { opacity: 0; }
+    10% { opacity: 0.9; }
+    12% { opacity: 0; }
+    50% { opacity: 0.4; }
+    52% { opacity: 0; }
+    70% { opacity: 0.85; }
+    72% { opacity: 0; }
+  }
+
+  #locker .invert-layer {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    mix-blend-mode: difference;
+    opacity: 0;
+    animation: lockerInvert 0.9s infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @keyframes lockerInvert {
+    0%, 100% { opacity: 0; }
+    33% { opacity: 0.8; }
+    34% { opacity: 0; }
+    66% { opacity: 0.6; }
+    67% { opacity: 0; }
+  }
+
+  #locker .locker-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-  }
-  #final.active { display: flex; }
-  #final h2 {
-    color: #8b0000;
-    font-size: clamp(1.5rem, 5vw, 3rem);
-    letter-spacing: 0.5rem;
-    margin-bottom: 2rem;
-    text-shadow: 0 0 20px #ff0000;
-    animation: flicker 2s infinite;
-  }
-  #final p {
-    color: #444;
-    letter-spacing: 0.3rem;
-    margin-bottom: 3rem;
-    font-size: clamp(0.8rem, 2vw, 1rem);
-  }
-  #final button {
-    background: transparent;
-    border: 2px solid #8b0000;
-    color: #8b0000;
-    padding: 1rem 3rem;
-    font-family: 'Courier New', monospace;
-    font-size: 1rem;
-    letter-spacing: 0.3rem;
-    cursor: none;
-    transition: all 0.3s;
-  }
-  #final button:hover {
-    background: #8b0000;
-    color: #000;
-    box-shadow: 0 0 30px #ff0000;
+    z-index: 3;
+    padding: 2rem;
   }
 
-  .hint {
-    position: fixed;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #333;
-    font-size: 0.7rem;
-    letter-spacing: 0.3rem;
-    z-index: 9996;
-    animation: pulse 2s infinite;
+  #locker .locker-title {
+    font-size: clamp(2rem, 8vw, 5rem);
+    color: #ff0000;
+    letter-spacing: 0.5rem;
+    font-weight: bold;
+    text-shadow: 0 0 30px #ff0000, 0 0 70px #ff0000;
+    animation: lockerTitleFlash 0.25s infinite;
+    margin-bottom: 1.5rem;
   }
+  @keyframes lockerTitleFlash {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(1.03); }
+  }
+
+  #locker .locker-sub {
+    font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+    color: #ff4444;
+    letter-spacing: 0.4rem;
+    text-shadow: 0 0 15px #ff0000;
+    margin-bottom: 2.5rem;
+    min-height: 1.5em;
+  }
+
+  #locker .locker-code {
+    font-size: clamp(0.75rem, 2vw, 1rem);
+    color: #666;
+    letter-spacing: 0.25rem;
+    margin-bottom: 3rem;
+    font-family: 'Courier New', monospace;
+  }
+  #locker .locker-code span { color: #ff0000; }
+
+  #locker .locker-btn {
+    background: transparent;
+    border: 2px solid #ff0000;
+    color: #ff0000;
+    padding: 1rem 2.5rem;
+    font-family: 'Courier New', monospace;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    letter-spacing: 0.3rem;
+    cursor: none;
+    transition: all 0.2s;
+    text-shadow: 0 0 10px #ff0000;
+  }
+  #locker .locker-btn:hover {
+    background: #ff0000;
+    color: #000;
+    box-shadow: 0 0 40px #ff0000;
+  }
+
+  #locker .locker-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #ff0000, transparent);
+    box-shadow: 0 0 20px #ff0000;
+    animation: scanMove 1.5s linear infinite;
+    z-index: 4;
+    pointer-events: none;
+  }
+  @keyframes scanMove {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  #locker .corner {
+    position: absolute;
+    font-size: clamp(0.6rem, 1.5vw, 0.85rem);
+    color: #ff0000;
+    letter-spacing: 0.2rem;
+    text-shadow: 0 0 10px #ff0000;
+    z-index: 5;
+    animation: cornerFlicker 0.4s infinite;
+    pointer-events: none;
+  }
+  @keyframes cornerFlicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  #locker .corner.tl { top: 20px; left: 20px; }
+  #locker .corner.tr { top: 20px; right: 20px; }
+  #locker .corner.bl { bottom: 20px; left: 20px; }
+  #locker .corner.br { bottom: 20px; right: 20px; }
 
   .flash {
     position: fixed;
@@ -324,10 +415,23 @@
 
 <div class="flash" id="flash"></div>
 
-<div id="final">
-  <h2>ТЫ НЕ ДОЛЖЕН БЫЛ ОТКРЫВАТЬ</h2>
-  <p>она теперь с тобой</p>
-  <button id="again">ПОПРОБОВАТЬ СНОВА</button>
+<!-- ВИНЛОКЕР -->
+<div id="locker">
+  <div class="blink-layer"></div>
+  <div class="invert-layer"></div>
+  <div class="locker-scan"></div>
+
+  <div class="corner tl">СИСТЕМА ЗАРАЖЕНА</div>
+  <div class="corner tr">НЕ ЗАКРЫВАЙ</div>
+  <div class="corner bl">ОНА СМОТРИТ</div>
+  <div class="corner br">ВЫХОДА НЕТ</div>
+
+  <div class="locker-content">
+    <div class="locker-title" id="lockerTitle">ТЫ ЗАРАЖЁН</div>
+    <div class="locker-sub" id="lockerSub">она теперь в твоём устройстве</div>
+    <div class="locker-code">код угрозы: <span id="threatCode">404-ТЬМА-666</span></div>
+    <button class="locker-btn" id="fakeExit">ВЫЙТИ</button>
+  </div>
 </div>
 
 <script>
@@ -350,32 +454,55 @@ setTimeout(() => {
   }, 1500);
 }, 2500);
 
-// ===== СКРИМЕР =====
+// ===== ЭЛЕМЕНТЫ =====
 const scare = document.getElementById('scare');
 const scareCanvas = document.getElementById('scareCanvas');
-const final = document.getElementById('final');
-const game = document.getElementById('game');
+const locker = document.getElementById('locker');
+const lockerTitle = document.getElementById('lockerTitle');
+const lockerSub = document.getElementById('lockerSub');
 const flash = document.getElementById('flash');
+const game = document.getElementById('game');
 let scareActive = false;
 
-// ===== ПОЛНОЭКРАННЫЙ РЕЖИМ =====
+// ===== ПОЛНОЭКРАН =====
+let wantFullscreen = false;   // флаг: мы хотим быть в полноэкранном режиме
+let fullscreenGuard = null;   // интервал-сторож
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+}
+
 function goFullscreen() {
+  wantFullscreen = true;
   const el = document.documentElement;
-  if (el.requestFullscreen) {
-    el.requestFullscreen().catch(() => {});
-  } else if (el.webkitRequestFullscreen) {
-    el.webkitRequestFullscreen();
-  } else if (el.msRequestFullscreen) {
-    el.msRequestFullscreen();
+  try {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else if (el.msRequestFullscreen) el.msRequestFullscreen();
+  } catch (e) {}
+}
+
+function startFullscreenGuard() {
+  if (fullscreenGuard) return;
+  fullscreenGuard = setInterval(() => {
+    if (wantFullscreen && !isFullscreen()) {
+      goFullscreen();
+    }
+  }, 500);
+}
+
+function stopFullscreenGuard() {
+  if (fullscreenGuard) {
+    clearInterval(fullscreenGuard);
+    fullscreenGuard = null;
   }
 }
 
-// ===== РЕАЛИСТИЧНОЕ ЛИЦО (HQ) =====
+// ===== РИСУЕМ ЛИЦО =====
 function drawScareFace(ctx, w, h, t) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, w, h);
 
-  // Красная пульсирующая дымка
   const pulse = 0.5 + Math.sin(t * 0.02) * 0.5;
   const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, Math.max(w,h)*0.7);
   grad.addColorStop(0, `rgba(90,0,0,${0.35 + pulse*0.25})`);
@@ -384,13 +511,12 @@ function drawScareFace(ctx, w, h, t) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // «Дыхание» головы
   const breathe = Math.sin(t * 0.03) * h * 0.008;
   const cx = w / 2;
   const cy = h / 2 + breathe;
   const s = Math.min(w, h) * 0.36 * (1 + Math.sin(t * 0.05) * 0.05);
 
-  // ===== ШЕЯ И ПЛЕЧИ =====
+  // Шея и плечи
   ctx.fillStyle = '#080706';
   ctx.beginPath();
   ctx.moveTo(cx - s * 1.7, h);
@@ -407,7 +533,7 @@ function drawScareFace(ctx, w, h, t) {
   ctx.fillStyle = neckShadow;
   ctx.fillRect(cx - s * 1.2, cy + s * 0.7, s * 2.4, s * 0.8);
 
-  // ===== ГОЛОВА (объёмный овал) =====
+  // Голова
   const headGrad = ctx.createRadialGradient(
     cx - s * 0.18, cy - s * 0.25, s * 0.05,
     cx, cy, s * 1.05
@@ -422,7 +548,7 @@ function drawScareFace(ctx, w, h, t) {
   ctx.ellipse(cx, cy, s * 0.78, s, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Текстура кожи — поры (мелкие точки)
+  // Поры
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(cx, cy, s * 0.78, s, 0, 0, Math.PI * 2);
@@ -435,7 +561,6 @@ function drawScareFace(ctx, w, h, t) {
     ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.35})`;
     ctx.fillRect(px, py, 1.5, 1.5);
   }
-  // Вены / прожилки
   ctx.strokeStyle = 'rgba(40,0,0,0.45)';
   ctx.lineWidth = 1.2;
   for (let i = 0; i < 14; i++) {
@@ -452,7 +577,7 @@ function drawScareFace(ctx, w, h, t) {
   }
   ctx.restore();
 
-  // Блик на лбу
+  // Блик
   const shine = ctx.createRadialGradient(
     cx - s * 0.28, cy - s * 0.48, 0,
     cx - s * 0.28, cy - s * 0.48, s * 0.45
@@ -465,7 +590,7 @@ function drawScareFace(ctx, w, h, t) {
   ctx.ellipse(cx, cy, s * 0.78, s, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // ===== ВПАДИНЫ ГЛАЗ =====
+  // Впадины глаз
   ctx.fillStyle = 'rgba(0,0,0,0.85)';
   ctx.beginPath();
   ctx.ellipse(cx - s * 0.33, cy - s * 0.18, s * 0.28, s * 0.24, -0.15, 0, Math.PI * 2);
@@ -474,11 +599,10 @@ function drawScareFace(ctx, w, h, t) {
   ctx.ellipse(cx + s * 0.33, cy - s * 0.18, s * 0.28, s * 0.24, 0.15, 0, Math.PI * 2);
   ctx.fill();
 
-  // ===== ГЛАЗА =====
+  // Глаза
   const eyeGlow = 0.6 + Math.sin(t * 0.12) * 0.4;
   const blink = (Math.sin(t * 0.015) > 0.97) ? 0.1 : 1;
 
-  // Склера
   ctx.shadowColor = '#ff0000';
   ctx.shadowBlur = 55 * eyeGlow;
   ctx.fillStyle = `rgba(255,235,225,${0.9 * blink})`;
@@ -489,7 +613,7 @@ function drawScareFace(ctx, w, h, t) {
   ctx.ellipse(cx + s * 0.33, cy - s * 0.18, s * 0.17, s * 0.14 * blink, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Кровеносные сосуды на склере
+  // Сосуды
   ctx.shadowBlur = 0;
   ctx.strokeStyle = 'rgba(140,0,0,0.6)';
   ctx.lineWidth = 0.8;
@@ -536,7 +660,7 @@ function drawScareFace(ctx, w, h, t) {
   ctx.arc(cx + s * 0.30, cy - s * 0.22, s * 0.022, 0, Math.PI * 2);
   ctx.fill();
 
-  // ===== НОС =====
+  // Нос
   ctx.fillStyle = 'rgba(0,0,0,0.9)';
   ctx.beginPath();
   ctx.ellipse(cx - s * 0.07, cy + s * 0.2, s * 0.055, s * 0.09, 0.3, 0, Math.PI * 2);
@@ -545,24 +669,22 @@ function drawScareFace(ctx, w, h, t) {
   ctx.ellipse(cx + s * 0.07, cy + s * 0.2, s * 0.055, s * 0.09, -0.3, 0, Math.PI * 2);
   ctx.fill();
 
-  // ===== РОТ =====
+  // Рот
   const mouthOpen = 0.35 + Math.sin(t * 0.04) * 0.15;
   const mouthTop = cy + s * 0.42;
   const mouthBot = cy + s * (0.42 + mouthOpen);
 
-  // Полость
   ctx.fillStyle = '#000';
   ctx.beginPath();
   ctx.ellipse(cx, (mouthTop + mouthBot) / 2, s * 0.43, (mouthBot - mouthTop) / 2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Горло
   ctx.fillStyle = 'rgba(90,0,0,0.65)';
   ctx.beginPath();
   ctx.ellipse(cx, mouthBot, s * 0.25, s * 0.09, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Верхние зубы (с тенями)
+  // Зубы
   ctx.shadowColor = '#ff0000';
   ctx.shadowBlur = 10;
   const topTeeth = 14;
@@ -570,7 +692,6 @@ function drawScareFace(ctx, w, h, t) {
     const tx = cx - s * 0.41 + (s * 0.82 / topTeeth) * i + s * 0.02;
     const tw = s * 0.82 / topTeeth * 0.78;
     const th = s * (0.08 + Math.random() * 0.06);
-    // тень зуба
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.beginPath();
     ctx.moveTo(tx + 2, mouthTop + 2);
@@ -578,7 +699,6 @@ function drawScareFace(ctx, w, h, t) {
     ctx.lineTo(tx + tw + 2, mouthTop + 2);
     ctx.closePath();
     ctx.fill();
-    // сам зуб
     ctx.fillStyle = '#e0d6c4';
     ctx.beginPath();
     ctx.moveTo(tx, mouthTop);
@@ -587,8 +707,6 @@ function drawScareFace(ctx, w, h, t) {
     ctx.closePath();
     ctx.fill();
   }
-
-  // Нижние зубы
   for (let i = 0; i < topTeeth; i++) {
     const tx = cx - s * 0.39 + (s * 0.78 / topTeeth) * i + s * 0.02;
     const tw = s * 0.78 / topTeeth * 0.72;
@@ -609,7 +727,7 @@ function drawScareFace(ctx, w, h, t) {
     ctx.fill();
   }
 
-  // Слюна / кровь
+  // Слюна
   ctx.shadowBlur = 0;
   ctx.strokeStyle = 'rgba(130,0,0,0.75)';
   ctx.lineWidth = s * 0.016;
@@ -621,7 +739,7 @@ function drawScareFace(ctx, w, h, t) {
     ctx.stroke();
   }
 
-  // ===== МОРЩИНЫ =====
+  // Морщины
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   ctx.lineWidth = s * 0.013;
   for (let i = 0; i < 8; i++) {
@@ -633,7 +751,7 @@ function drawScareFace(ctx, w, h, t) {
     ctx.stroke();
   }
 
-  // Кровавые потёки
+  // Кровь
   ctx.strokeStyle = 'rgba(150,0,0,0.85)';
   ctx.shadowColor = '#ff0000';
   ctx.shadowBlur = 14;
@@ -647,7 +765,7 @@ function drawScareFace(ctx, w, h, t) {
     ctx.stroke();
   }
 
-  // ===== ЗЕРНО ПОВЕРХ =====
+  // Зерно
   ctx.shadowBlur = 0;
   const imageData = ctx.getImageData(0, 0, w, h);
   const data = imageData.data;
@@ -659,7 +777,7 @@ function drawScareFace(ctx, w, h, t) {
   }
   ctx.putImageData(imageData, 0, 0);
 
-  // ===== ДВОЙНАЯ ВИНЬЕТКА =====
+  // Виньетка
   const vig = ctx.createRadialGradient(cx, cy, s * 0.75, cx, cy, Math.max(w, h) * 0.85);
   vig.addColorStop(0, 'rgba(0,0,0,0)');
   vig.addColorStop(0.7, 'rgba(0,0,0,0.6)');
@@ -669,28 +787,26 @@ function drawScareFace(ctx, w, h, t) {
 }
 
 let scareStart = 0;
-const SCARE_DURATION = 5000; // 5 секунд
+const SCARE_DURATION = 5000;
 
 function scareLoop(t) {
   if (!scareActive) return;
-  // 2x разрешение (retina)
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cssW = window.innerWidth;
   const cssH = window.innerHeight;
-  const w = scareCanvas.width = cssW * dpr;
-  const h = scareCanvas.height = cssH * dpr;
+  scareCanvas.width = cssW * dpr;
+  scareCanvas.height = cssH * dpr;
   scareCanvas.style.width = cssW + 'px';
   scareCanvas.style.height = cssH + 'px';
   const ctx = scareCanvas.getContext('2d', { alpha: false });
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // рисуем в CSS-пикселях, но canvas в 2x
   drawScareFace(ctx, cssW, cssH, t - scareStart);
   requestAnimationFrame(scareLoop);
 }
 
-// ===== ЗВУКИ =====
+// ===== ЗВУК =====
 let audioCtxGlobal = null;
 function getAudio() {
   if (!audioCtxGlobal) {
@@ -700,14 +816,12 @@ function getAudio() {
   return audioCtxGlobal;
 }
 
-// Скример 5 секунд
 function playScareSound() {
   try {
     const ctx = getAudio();
     const now = ctx.currentTime;
     const DUR = 5.0;
 
-    // 1. Искажённый крик (sawtooth + waveshaper)
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
     const dist = ctx.createWaveShaper();
@@ -734,7 +848,6 @@ function playScareSound() {
     osc1.start(now);
     osc1.stop(now + DUR + 0.1);
 
-    // 2. Инфразвуковой гул
     const osc2 = ctx.createOscillator();
     const gain2 = ctx.createGain();
     osc2.type = 'sine';
@@ -748,7 +861,6 @@ function playScareSound() {
     osc2.start(now);
     osc2.stop(now + DUR + 0.1);
 
-    // 3. Металлический скрежет
     const osc3 = ctx.createOscillator();
     const gain3 = ctx.createGain();
     const filt3 = ctx.createBiquadFilter();
@@ -768,7 +880,6 @@ function playScareSound() {
     osc3.start(now);
     osc3.stop(now + DUR + 0.1);
 
-    // 4. Белый шум — «взрыв» статики на всю длительность
     const bufferSize = ctx.sampleRate * DUR;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -790,7 +901,6 @@ function playScareSound() {
     noiseGain.connect(ctx.destination);
     noise.start(now);
 
-    // 5. Шёпот (модулированный шум)
     const whisperBufferSize = ctx.sampleRate * DUR;
     const wBuffer = ctx.createBuffer(1, whisperBufferSize, ctx.sampleRate);
     const wData = wBuffer.getChannelData(0);
@@ -815,7 +925,6 @@ function playScareSound() {
     wGain.connect(ctx.destination);
     whisper.start(now);
 
-    // 6. Удар в начале
     const thump = ctx.createOscillator();
     const thumpGain = ctx.createGain();
     thump.type = 'sine';
@@ -828,7 +937,6 @@ function playScareSound() {
     thump.start(now);
     thump.stop(now + 0.55);
 
-    // 7. Второй «удар» в середине — для нагнетания
     const thump2 = ctx.createOscillator();
     const thump2Gain = ctx.createGain();
     thump2.type = 'sine';
@@ -844,6 +952,187 @@ function playScareSound() {
     thump2.stop(now + 3.1);
 
   } catch (e) { console.log('Audio error:', e); }
+}
+
+// ===== ЗВУК ВИНЛОКЕРА =====
+let lockerAudioNodes = [];
+let lockerIntervals = [];
+
+function playLockerSound() {
+  try {
+    const ctx = getAudio();
+    const now = ctx.currentTime;
+
+    const drone = ctx.createOscillator();
+    const droneGain = ctx.createGain();
+    drone.type = 'sine';
+    drone.frequency.value = 33;
+    droneGain.gain.value = 0.18;
+    drone.connect(droneGain);
+    droneGain.connect(ctx.destination);
+    drone.start(now);
+    lockerAudioNodes.push(drone, droneGain);
+
+    const drone2 = ctx.createOscillator();
+    const drone2Gain = ctx.createGain();
+    drone2.type = 'sine';
+    drone2.frequency.value = 36.5;
+    drone2Gain.gain.value = 0.12;
+    drone2.connect(drone2Gain);
+    drone2Gain.connect(ctx.destination);
+    drone2.start(now);
+    lockerAudioNodes.push(drone2, drone2Gain);
+
+    const heartbeat = () => {
+      try {
+        const t = ctx.currentTime;
+        const thump = ctx.createOscillator();
+        const thumpGain = ctx.createGain();
+        thump.type = 'sine';
+        thump.frequency.setValueAtTime(70, t);
+        thump.frequency.exponentialRampToValueAtTime(35, t + 0.2);
+        thumpGain.gain.setValueAtTime(0.5, t);
+        thumpGain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+        thump.connect(thumpGain);
+        thumpGain.connect(ctx.destination);
+        thump.start(t);
+        thump.stop(t + 0.3);
+
+        const t2 = t + 0.15;
+        const thump2 = ctx.createOscillator();
+        const thump2Gain = ctx.createGain();
+        thump2.type = 'sine';
+        thump2.frequency.setValueAtTime(60, t2);
+        thump2.frequency.exponentialRampToValueAtTime(28, t2 + 0.2);
+        thump2Gain.gain.setValueAtTime(0.35, t2);
+        thump2Gain.gain.exponentialRampToValueAtTime(0.01, t2 + 0.25);
+        thump2.connect(thump2Gain);
+        thump2Gain.connect(ctx.destination);
+        thump2.start(t2);
+        thump2.stop(t2 + 0.3);
+      } catch (e) {}
+    };
+    heartbeat();
+    lockerIntervals.push(setInterval(heartbeat, 1400));
+
+    const speakThreat = (text, startTime, duration) => {
+      try {
+        const bufSize = ctx.sampleRate * duration;
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          const t = i / ctx.sampleRate;
+          const syllable = Math.sin(t * 12) * 0.5 + 0.5;
+          d[i] = (Math.random() * 2 - 1) * syllable * 0.5;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const f1 = ctx.createBiquadFilter();
+        f1.type = 'bandpass';
+        f1.frequency.value = 500;
+        f1.Q.value = 8;
+
+        const f2 = ctx.createBiquadFilter();
+        f2.type = 'bandpass';
+        f2.frequency.value = 1400;
+        f2.Q.value = 10;
+
+        const mix = ctx.createGain();
+        mix.gain.value = 0.5;
+
+        const voiceGain = ctx.createGain();
+        voiceGain.gain.setValueAtTime(0.0, startTime);
+        voiceGain.gain.linearRampToValueAtTime(0.35, startTime + 0.1);
+        voiceGain.gain.setValueAtTime(0.35, startTime + duration - 0.3);
+        voiceGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        src.connect(f1);
+        src.connect(f2);
+        f1.connect(mix);
+        f2.connect(mix);
+        mix.connect(voiceGain);
+        voiceGain.connect(ctx.destination);
+
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = 'sawtooth';
+        sub.frequency.value = 55;
+        subGain.gain.setValueAtTime(0.0, startTime);
+        subGain.gain.linearRampToValueAtTime(0.15, startTime + 0.1);
+        subGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        sub.connect(subGain);
+        subGain.connect(ctx.destination);
+
+        src.start(startTime);
+        src.stop(startTime + duration);
+        sub.start(startTime);
+        sub.stop(startTime + duration);
+      } catch (e) {}
+    };
+
+    const threats = [
+      'она видит тебя',
+      'ты не выйдешь',
+      'она уже внутри',
+      'не закрывай глаза',
+      'она смотрит',
+      'ты следующий',
+      'она никогда не отпустит',
+      'беги',
+    ];
+    let threatIndex = 0;
+
+    const threatLoop = () => {
+      try {
+        const t = ctx.currentTime + 0.1;
+        speakThreat(threats[threatIndex % threats.length], t, 1.8);
+        threatIndex++;
+      } catch (e) {}
+    };
+    threatLoop();
+    lockerIntervals.push(setInterval(threatLoop, 2200));
+
+    const screechLoop = () => {
+      try {
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(2000, t);
+        f.frequency.exponentialRampToValueAtTime(400, t + 0.8);
+        f.Q.value = 12;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(400, t);
+        osc.frequency.exponentialRampToValueAtTime(80, t + 0.8);
+        g.gain.setValueAtTime(0.0, t);
+        g.gain.linearRampToValueAtTime(0.1, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+        osc.connect(f);
+        f.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.85);
+      } catch (e) {}
+    };
+    lockerIntervals.push(setInterval(screechLoop, 3000));
+
+  } catch (e) { console.log('Locker audio error:', e); }
+}
+
+function stopLockerSound() {
+  try {
+    lockerIntervals.forEach(id => clearInterval(id));
+    lockerIntervals = [];
+    lockerAudioNodes.forEach(n => {
+      try {
+        if (n.stop) n.stop();
+        if (n.disconnect) n.disconnect();
+      } catch (e) {}
+    });
+    lockerAudioNodes = [];
+  } catch (e) {}
 }
 
 function playStatic() {
@@ -867,6 +1156,56 @@ function playStatic() {
   } catch (e) {}
 }
 
+// ===== ВИНЛОКЕР =====
+const lockerTitles = [
+  'ТЫ ЗАРАЖЁН',
+  'НЕ ЗАКРЫВАЙ',
+  'ОНА СМОТРИТ',
+  'ВЫХОДА НЕТ',
+  'ТЫ СЛЕДУЮЩИЙ',
+  'ОНА ВНУТРИ',
+];
+const lockerSubs = [
+  'она теперь в твоём устройстве',
+  'каждая секунда приближает её',
+  'не оборачивайся',
+  'ты уже не один',
+  'она чувствует твой страх',
+  'закрой глаза — и она исчезнет',
+];
+let lockerTextTimer = null;
+
+function startLocker() {
+  locker.classList.add('active');
+
+  // Запускаем сторож полноэкранного режима
+  wantFullscreen = true;
+  startFullscreenGuard();
+
+  let idx = 0;
+  lockerTextTimer = setInterval(() => {
+    idx++;
+    lockerTitle.textContent = lockerTitles[idx % lockerTitles.length];
+    lockerSub.textContent = lockerSubs[idx % lockerSubs.length];
+  }, 1800);
+
+  playLockerSound();
+
+  const fakeExit = document.getElementById('fakeExit');
+  fakeExit.addEventListener('click', () => {
+    document.body.classList.add('shake');
+    flash.classList.add('active');
+    setTimeout(() => flash.classList.remove('active'), 200);
+    clearInterval(lockerTextTimer);
+    let fastIdx = 0;
+    lockerTextTimer = setInterval(() => {
+      fastIdx++;
+      lockerTitle.textContent = lockerTitles[fastIdx % lockerTitles.length];
+      lockerSub.textContent = lockerSubs[fastIdx % lockerSubs.length];
+    }, 400);
+  });
+}
+
 // ===== ТРИГГЕР СКРИМЕРА =====
 function triggerScare() {
   if (scareActive) return;
@@ -879,6 +1218,10 @@ function triggerScare() {
   scare.classList.add('active');
   document.body.classList.add('shake');
 
+  // Сторож полноэкранного режима уже во время скримера
+  wantFullscreen = true;
+  startFullscreenGuard();
+
   playScareSound();
 
   flash.classList.add('active');
@@ -890,14 +1233,13 @@ function triggerScare() {
     scareActive = false;
     scare.classList.remove('active');
     document.body.classList.remove('shake');
-    final.classList.add('active');
+    startLocker();
   }, SCARE_DURATION);
 }
 
-// ===== ДВЕРЬ + ПОЛНОЭКРАН =====
+// ===== ДВЕРЬ =====
 const door = document.getElementById('door');
 door.addEventListener('click', () => {
-  // Полноэкранный режим после открытия двери
   goFullscreen();
   door.style.transform = 'scale(0.95)';
   document.body.classList.add('shake');
@@ -906,16 +1248,147 @@ door.addEventListener('click', () => {
 });
 door.addEventListener('mouseenter', () => playStatic());
 
-// ===== ПЕРЕЗАПУСК =====
-document.getElementById('again').addEventListener('click', () => {
-  final.classList.remove('active');
-  game.style.opacity = '1';
-  game.style.pointerEvents = 'auto';
-  door.style.transform = 'scale(1)';
-  document.body.classList.remove('shake');
+// ===== ЗАЩИТА ОТ ВЫХОДА =====
+
+// 1. Возврат полноэкранного режима при выходе
+document.addEventListener('fullscreenchange', () => {
+  if (wantFullscreen && !isFullscreen()) {
+    // Немедленно возвращаем
+    setTimeout(() => goFullscreen(), 50);
+  }
+});
+document.addEventListener('webkitfullscreenchange', () => {
+  if (wantFullscreen && !isFullscreen()) {
+    setTimeout(() => goFullscreen(), 50);
+  }
+});
+document.addEventListener('msfullscreenchange', () => {
+  if (wantFullscreen && !isFullscreen()) {
+    setTimeout(() => goFullscreen(), 50);
+  }
 });
 
+// 2. Возврат при возврате на вкладку
+document.addEventListener('visibilitychange', () => {
+  if (wantFullscreen && !document.hidden && !isFullscreen()) {
+    setTimeout(() => goFullscreen(), 100);
+  }
+});
+
+// 3. Предупреждение при закрытии / обновлении
+window.addEventListener('beforeunload', (e) => {
+  if (wantFullscreen) {
+    e.preventDefault();
+    e.returnValue = 'Она ещё с тобой...';
+    return e.returnValue;
+  }
+});
+
+// 4. Блокировка клавиш выхода
+document.addEventListener('keydown', (e) => {
+  if (!wantFullscreen) return;
+
+  const key = e.key;
+  const ctrl = e.ctrlKey || e.metaKey;
+
+  // Esc — выход из полноэкранного режима
+  if (key === 'Escape' || key === 'Esc') {
+    e.preventDefault();
+    e.stopPropagation();
+    // Возвращаем полноэкранный режим
+    setTimeout(() => goFullscreen(), 50);
+    return false;
+  }
+
+  // F11 — полноэкранный режим браузера
+  if (key === 'F11') {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Ctrl+W / Cmd+W — закрыть вкладку
+  if (ctrl && (key === 'w' || key === 'W' || e.code === 'KeyW')) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Ctrl+Shift+W / Cmd+Shift+W — закрыть окно
+  if (ctrl && e.shiftKey && (key === 'w' || key === 'W' || e.code === 'KeyW')) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Ctrl+F4 / Alt+F4 — закрыть окно
+  if ((key === 'F4') && (ctrl || e.altKey)) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Alt+F4 (Windows)
+  if (e.altKey && key === 'F4') {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Ctrl+Q / Cmd+Q (Mac)
+  if (ctrl && (key === 'q' || key === 'Q' || e.code === 'KeyQ')) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Ctrl+R / F5 — обновление
+  if ((ctrl && (key === 'r' || key === 'R')) || key === 'F5') {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Ctrl+T / Cmd+T — новая вкладка
+  if (ctrl && (key === 't' || key === 'T')) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  // Ctrl+N / Cmd+N — новое окно
+  if (ctrl && (key === 'n' || key === 'N')) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+}, true);
+
+// 5. Блокировка keyup для Escape (некоторые браузеры)
+document.addEventListener('keyup', (e) => {
+  if (wantFullscreen && (e.key === 'Escape' || e.key === 'Esc')) {
+    e.preventDefault();
+    e.stopPropagation();
+    setTimeout(() => goFullscreen(), 50);
+    return false;
+  }
+}, true);
+
+// 6. Блокировка контекстного меню (правой кнопки)
+document.addEventListener('contextmenu', (e) => {
+  if (wantFullscreen) {
+    e.preventDefault();
+    return false;
+  }
+}, true);
+
+// 7. Блокировка колёсика
 window.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+
+// 8. Блокировка перетаскивания / выделения
+document.addEventListener('dragstart', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
 </script>
 </body>
 </html>
