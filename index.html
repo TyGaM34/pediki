@@ -17,7 +17,6 @@
     user-select: none;
   }
 
-  /* Кастомный курсор */
   #cursor {
     position: fixed;
     width: 20px;
@@ -34,7 +33,6 @@
     background: #ff0000;
   }
 
-  /* Шум / зерно */
   .noise {
     position: fixed;
     inset: 0;
@@ -52,7 +50,6 @@
     100% { transform: translate(5%,5%); }
   }
 
-  /* Виньетка */
   .vignette {
     position: fixed;
     inset: 0;
@@ -61,7 +58,6 @@
     background: radial-gradient(ellipse at center, transparent 30%, #000 95%);
   }
 
-  /* Экран загрузки */
   #loading {
     position: fixed;
     inset: 0;
@@ -99,7 +95,6 @@
     50% { opacity: 1; }
   }
 
-  /* Главный экран */
   #game {
     position: fixed;
     inset: 0;
@@ -128,7 +123,6 @@
     text-align: center;
   }
 
-  /* Дверь */
   .door {
     width: 250px;
     height: 400px;
@@ -171,9 +165,7 @@
     box-shadow: 0 0 60px rgba(255,0,0,0.6), inset 0 0 80px rgba(0,0,0,0.9);
     border-color: #8b0000;
   }
-  .door:hover::before {
-    border-color: #3a0000;
-  }
+  .door:hover::before { border-color: #3a0000; }
 
   .door .text {
     position: absolute;
@@ -187,10 +179,7 @@
     animation: pulse 1.5s infinite;
   }
 
-  /* Тряска экрана */
-  .shake {
-    animation: shake 0.5s infinite;
-  }
+  .shake { animation: shake 0.5s infinite; }
   @keyframes shake {
     0% { transform: translate(0,0) rotate(0); }
     25% { transform: translate(-5px,5px) rotate(-1deg); }
@@ -199,7 +188,6 @@
     100% { transform: translate(3px,3px) rotate(0.5deg); }
   }
 
-  /* СКРИМЕР */
   #scare {
     position: fixed;
     inset: 0;
@@ -208,9 +196,7 @@
     background: #000;
     overflow: hidden;
   }
-  #scare.active {
-    display: block;
-  }
+  #scare.active { display: block; }
   #scare canvas {
     width: 100%;
     height: 100%;
@@ -237,7 +223,6 @@
     50% { opacity: 0.5; transform: scale(1.05); }
   }
 
-  /* Финальный экран */
   #final {
     position: fixed;
     inset: 0;
@@ -281,7 +266,6 @@
     box-shadow: 0 0 30px #ff0000;
   }
 
-  /* Подсказки */
   .hint {
     position: fixed;
     bottom: 30px;
@@ -294,7 +278,6 @@
     animation: pulse 2s infinite;
   }
 
-  /* Вспышка */
   .flash {
     position: fixed;
     inset: 0;
@@ -317,20 +300,15 @@
 </head>
 <body>
 
-<!-- Курсор -->
 <div id="cursor"></div>
-
-<!-- Шум -->
 <div class="noise"></div>
 <div class="vignette"></div>
 
-<!-- Загрузка -->
 <div id="loading">
   <h1>ТЬМА</h1>
   <p>загрузка...</p>
 </div>
 
-<!-- Игра -->
 <div id="game">
   <div class="title">ТЬМА</div>
   <div class="subtitle">она ждёт тебя за дверью</div>
@@ -339,16 +317,13 @@
   </div>
 </div>
 
-<!-- Скример -->
 <div id="scare">
   <canvas id="scareCanvas"></canvas>
   <div class="scare-text">БУ!</div>
 </div>
 
-<!-- Вспышка -->
 <div class="flash" id="flash"></div>
 
-<!-- Финал -->
 <div id="final">
   <h2>ТЫ НЕ ДОЛЖЕН БЫЛ ОТКРЫВАТЬ</h2>
   <p>она теперь с тобой</p>
@@ -383,158 +358,513 @@ const game = document.getElementById('game');
 const flash = document.getElementById('flash');
 let scareActive = false;
 
-// Рисуем ужасное лицо на canvas
+// ===== ПОЛНОЭКРАННЫЙ РЕЖИМ =====
+function goFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) {
+    el.requestFullscreen().catch(() => {});
+  } else if (el.webkitRequestFullscreen) {
+    el.webkitRequestFullscreen();
+  } else if (el.msRequestFullscreen) {
+    el.msRequestFullscreen();
+  }
+}
+
+// ===== РЕАЛИСТИЧНОЕ ЛИЦО (HQ) =====
 function drawScareFace(ctx, w, h, t) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, w, h);
-  
-  // Красный фон с пульсацией
-  const pulse = Math.sin(t * 0.02) * 0.3 + 0.7;
-  ctx.fillStyle = `rgba(40, 0, 0, ${0.5})`;
+
+  // Красная пульсирующая дымка
+  const pulse = 0.5 + Math.sin(t * 0.02) * 0.5;
+  const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, Math.max(w,h)*0.7);
+  grad.addColorStop(0, `rgba(90,0,0,${0.35 + pulse*0.25})`);
+  grad.addColorStop(0.5, `rgba(30,0,0,${0.5})`);
+  grad.addColorStop(1, 'rgba(0,0,0,0.95)');
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
-  
+
+  // «Дыхание» головы
+  const breathe = Math.sin(t * 0.03) * h * 0.008;
   const cx = w / 2;
-  const cy = h / 2;
-  const s = Math.min(w, h) * 0.35 * (1 + Math.sin(t * 0.05) * 0.1);
-  
-  // Лицо (тёмный овал)
-  ctx.fillStyle = '#1a1a1a';
+  const cy = h / 2 + breathe;
+  const s = Math.min(w, h) * 0.36 * (1 + Math.sin(t * 0.05) * 0.05);
+
+  // ===== ШЕЯ И ПЛЕЧИ =====
+  ctx.fillStyle = '#080706';
   ctx.beginPath();
-  ctx.ellipse(cx, cy, s * 0.8, s, 0, 0, Math.PI * 2);
+  ctx.moveTo(cx - s * 1.7, h);
+  ctx.quadraticCurveTo(cx - s * 0.75, cy + s * 1.15, cx - s * 0.38, cy + s * 0.85);
+  ctx.lineTo(cx + s * 0.38, cy + s * 0.85);
+  ctx.quadraticCurveTo(cx + s * 0.75, cy + s * 1.15, cx + s * 1.7, h);
+  ctx.closePath();
   ctx.fill();
-  
-  // Глаза (красные светящиеся)
-  const eyeGlow = 0.5 + Math.sin(t * 0.1) * 0.5;
+
+  // Тень под подбородком
+  const neckShadow = ctx.createLinearGradient(cx, cy + s * 0.7, cx, cy + s * 1.3);
+  neckShadow.addColorStop(0, 'rgba(0,0,0,0.9)');
+  neckShadow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = neckShadow;
+  ctx.fillRect(cx - s * 1.2, cy + s * 0.7, s * 2.4, s * 0.8);
+
+  // ===== ГОЛОВА (объёмный овал) =====
+  const headGrad = ctx.createRadialGradient(
+    cx - s * 0.18, cy - s * 0.25, s * 0.05,
+    cx, cy, s * 1.05
+  );
+  headGrad.addColorStop(0, '#4a403a');
+  headGrad.addColorStop(0.25, '#2a221e');
+  headGrad.addColorStop(0.55, '#15100e');
+  headGrad.addColorStop(0.85, '#050403');
+  headGrad.addColorStop(1, '#000');
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.78, s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Текстура кожи — поры (мелкие точки)
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.78, s, 0, 0, Math.PI * 2);
+  ctx.clip();
+  for (let i = 0; i < 900; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const rad = Math.sqrt(Math.random());
+    const px = cx + Math.cos(ang) * rad * s * 0.78;
+    const py = cy + Math.sin(ang) * rad * s;
+    ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.35})`;
+    ctx.fillRect(px, py, 1.5, 1.5);
+  }
+  // Вены / прожилки
+  ctx.strokeStyle = 'rgba(40,0,0,0.45)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 14; i++) {
+    const sx = cx + (Math.random() - 0.5) * s * 1.4;
+    const sy = cy + (Math.random() - 0.5) * s * 1.8;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.bezierCurveTo(
+      sx + (Math.random() - 0.5) * 60, sy + 30,
+      sx + (Math.random() - 0.5) * 80, sy + 70,
+      sx + (Math.random() - 0.5) * 100, sy + 120
+    );
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Блик на лбу
+  const shine = ctx.createRadialGradient(
+    cx - s * 0.28, cy - s * 0.48, 0,
+    cx - s * 0.28, cy - s * 0.48, s * 0.45
+  );
+  shine.addColorStop(0, 'rgba(150,120,100,0.4)');
+  shine.addColorStop(0.6, 'rgba(80,60,50,0.1)');
+  shine.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shine;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.78, s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ===== ВПАДИНЫ ГЛАЗ =====
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(cx - s * 0.33, cy - s * 0.18, s * 0.28, s * 0.24, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + s * 0.33, cy - s * 0.18, s * 0.28, s * 0.24, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ===== ГЛАЗА =====
+  const eyeGlow = 0.6 + Math.sin(t * 0.12) * 0.4;
+  const blink = (Math.sin(t * 0.015) > 0.97) ? 0.1 : 1;
+
+  // Склера
   ctx.shadowColor = '#ff0000';
-  ctx.shadowBlur = 40 * eyeGlow;
-  
-  // Левый глаз
-  ctx.fillStyle = '#ff0000';
+  ctx.shadowBlur = 55 * eyeGlow;
+  ctx.fillStyle = `rgba(255,235,225,${0.9 * blink})`;
   ctx.beginPath();
-  ctx.ellipse(cx - s * 0.35, cy - s * 0.2, s * 0.18, s * 0.22, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx - s * 0.33, cy - s * 0.18, s * 0.17, s * 0.14 * blink, 0, 0, Math.PI * 2);
   ctx.fill();
-  
-  // Правый глаз
   ctx.beginPath();
-  ctx.ellipse(cx + s * 0.35, cy - s * 0.2, s * 0.18, s * 0.22, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + s * 0.33, cy - s * 0.18, s * 0.17, s * 0.14 * blink, 0, 0, Math.PI * 2);
   ctx.fill();
-  
+
+  // Кровеносные сосуды на склере
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(140,0,0,0.6)';
+  ctx.lineWidth = 0.8;
+  for (let e = 0; e < 2; e++) {
+    const ex = cx + (e === 0 ? -s * 0.33 : s * 0.33);
+    const ey = cy - s * 0.18;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      const a = Math.random() * Math.PI * 2;
+      ctx.moveTo(ex + Math.cos(a) * s * 0.05, ey + Math.sin(a) * s * 0.04);
+      ctx.lineTo(ex + Math.cos(a) * s * 0.15, ey + Math.sin(a) * s * 0.12);
+      ctx.stroke();
+    }
+  }
+
+  // Радужка
+  ctx.shadowColor = '#ff0000';
+  ctx.shadowBlur = 25;
+  ctx.fillStyle = '#c40000';
+  ctx.beginPath();
+  ctx.ellipse(cx - s * 0.33, cy - s * 0.18, s * 0.09, s * 0.09 * blink, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + s * 0.33, cy - s * 0.18, s * 0.09, s * 0.09 * blink, 0, 0, Math.PI * 2);
+  ctx.fill();
+
   // Зрачки
+  const pupil = 0.035 + Math.sin(t * 0.08) * 0.01;
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#000';
   ctx.beginPath();
-  ctx.ellipse(cx - s * 0.35, cy - s * 0.2, s * 0.06, s * 0.08, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx - s * 0.33, cy - s * 0.18, s * pupil, s * pupil * 1.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(cx + s * 0.35, cy - s * 0.2, s * 0.06, s * 0.08, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + s * 0.33, cy - s * 0.18, s * pupil, s * pupil * 1.5, 0, 0, Math.PI * 2);
   ctx.fill();
-  
-  // Рот (жуткая улыбка с зубами)
-  ctx.shadowColor = '#ff0000';
-  ctx.shadowBlur = 20;
-  ctx.strokeStyle = '#8b0000';
-  ctx.lineWidth = s * 0.08;
+
+  // Блик
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
   ctx.beginPath();
-  ctx.arc(cx, cy + s * 0.15, s * 0.5, 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.stroke();
-  
-  // Зубы
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#ddd';
-  const teethCount = 10;
-  const mouthY = cy + s * 0.55;
-  const mouthW = s * 0.7;
-  for (let i = 0; i < teethCount; i++) {
-    const tx = cx - mouthW/2 + (mouthW / teethCount) * i + (mouthW / teethCount) * 0.1;
-    const tw = mouthW / teethCount * 0.7;
-    const th = s * 0.12 * (0.7 + Math.random() * 0.5);
-    ctx.beginPath();
-    ctx.moveTo(tx, mouthY);
-    ctx.lineTo(tx + tw/2, mouthY + th);
-    ctx.lineTo(tx + tw, mouthY);
-    ctx.fill();
-  }
-  
-  // Трещины / кровь
-  ctx.strokeStyle = '#8b0000';
-  ctx.lineWidth = 2;
+  ctx.arc(cx - s * 0.36, cy - s * 0.22, s * 0.022, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx + s * 0.30, cy - s * 0.22, s * 0.022, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ===== НОС =====
+  ctx.fillStyle = 'rgba(0,0,0,0.9)';
+  ctx.beginPath();
+  ctx.ellipse(cx - s * 0.07, cy + s * 0.2, s * 0.055, s * 0.09, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + s * 0.07, cy + s * 0.2, s * 0.055, s * 0.09, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ===== РОТ =====
+  const mouthOpen = 0.35 + Math.sin(t * 0.04) * 0.15;
+  const mouthTop = cy + s * 0.42;
+  const mouthBot = cy + s * (0.42 + mouthOpen);
+
+  // Полость
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(cx, (mouthTop + mouthBot) / 2, s * 0.43, (mouthBot - mouthTop) / 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Горло
+  ctx.fillStyle = 'rgba(90,0,0,0.65)';
+  ctx.beginPath();
+  ctx.ellipse(cx, mouthBot, s * 0.25, s * 0.09, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Верхние зубы (с тенями)
   ctx.shadowColor = '#ff0000';
   ctx.shadowBlur = 10;
-  for (let i = 0; i < 5; i++) {
+  const topTeeth = 14;
+  for (let i = 0; i < topTeeth; i++) {
+    const tx = cx - s * 0.41 + (s * 0.82 / topTeeth) * i + s * 0.02;
+    const tw = s * 0.82 / topTeeth * 0.78;
+    const th = s * (0.08 + Math.random() * 0.06);
+    // тень зуба
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.beginPath();
-    const startX = cx + (Math.random() - 0.5) * s * 1.5;
-    const startY = cy + (Math.random() - 0.5) * s;
-    ctx.moveTo(startX, startY);
-    ctx.lineTo(startX + (Math.random() - 0.5) * 100, startY + Math.random() * 150);
+    ctx.moveTo(tx + 2, mouthTop + 2);
+    ctx.lineTo(tx + tw / 2 + 2, mouthTop + th + 2);
+    ctx.lineTo(tx + tw + 2, mouthTop + 2);
+    ctx.closePath();
+    ctx.fill();
+    // сам зуб
+    ctx.fillStyle = '#e0d6c4';
+    ctx.beginPath();
+    ctx.moveTo(tx, mouthTop);
+    ctx.lineTo(tx + tw / 2, mouthTop + th);
+    ctx.lineTo(tx + tw, mouthTop);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Нижние зубы
+  for (let i = 0; i < topTeeth; i++) {
+    const tx = cx - s * 0.39 + (s * 0.78 / topTeeth) * i + s * 0.02;
+    const tw = s * 0.78 / topTeeth * 0.72;
+    const th = s * (0.07 + Math.random() * 0.05);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(tx + 2, mouthBot - 2);
+    ctx.lineTo(tx + tw / 2 + 2, mouthBot - th - 2);
+    ctx.lineTo(tx + tw + 2, mouthBot - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#d8cebc';
+    ctx.beginPath();
+    ctx.moveTo(tx, mouthBot);
+    ctx.lineTo(tx + tw / 2, mouthBot - th);
+    ctx.lineTo(tx + tw, mouthBot);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Слюна / кровь
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(130,0,0,0.75)';
+  ctx.lineWidth = s * 0.016;
+  for (let i = 0; i < 4; i++) {
+    const dx = cx + (Math.random() - 0.5) * s * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(dx, mouthBot);
+    ctx.quadraticCurveTo(dx + 12, mouthBot + s * 0.16, dx - 6, mouthBot + s * 0.32);
     ctx.stroke();
   }
-  
+
+  // ===== МОРЩИНЫ =====
+  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+  ctx.lineWidth = s * 0.013;
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath();
+    const sx = cx + (Math.random() - 0.5) * s * 1.3;
+    const sy = cy + (Math.random() - 0.5) * s * 1.7;
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(sx + (Math.random() - 0.5) * 45, sy + 22, sx + (Math.random() - 0.5) * 70, sy + 65);
+    ctx.stroke();
+  }
+
+  // Кровавые потёки
+  ctx.strokeStyle = 'rgba(150,0,0,0.85)';
+  ctx.shadowColor = '#ff0000';
+  ctx.shadowBlur = 14;
+  for (let i = 0; i < 5; i++) {
+    const sx = cx - s * 0.7 + Math.random() * s * 1.4;
+    const sy = cy - s * 0.85 + Math.random() * s * 0.45;
+    ctx.lineWidth = s * 0.022;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(sx + (Math.random() - 0.5) * 35, sy + s * 0.32, sx + (Math.random() - 0.5) * 55, sy + s * 0.65);
+    ctx.stroke();
+  }
+
+  // ===== ЗЕРНО ПОВЕРХ =====
   ctx.shadowBlur = 0;
+  const imageData = ctx.getImageData(0, 0, w, h);
+  const data = imageData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 42;
+    data[i] += n;
+    data[i+1] += n;
+    data[i+2] += n;
+  }
+  ctx.putImageData(imageData, 0, 0);
+
+  // ===== ДВОЙНАЯ ВИНЬЕТКА =====
+  const vig = ctx.createRadialGradient(cx, cy, s * 0.75, cx, cy, Math.max(w, h) * 0.85);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(0.7, 'rgba(0,0,0,0.6)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.98)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
 }
 
 let scareStart = 0;
+const SCARE_DURATION = 5000; // 5 секунд
+
 function scareLoop(t) {
   if (!scareActive) return;
-  const w = scareCanvas.width = window.innerWidth;
-  const h = scareCanvas.height = window.innerHeight;
-  const ctx = scareCanvas.getContext('2d');
-  drawScareFace(ctx, w, h, t - scareStart);
+  // 2x разрешение (retina)
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = window.innerWidth;
+  const cssH = window.innerHeight;
+  const w = scareCanvas.width = cssW * dpr;
+  const h = scareCanvas.height = cssH * dpr;
+  scareCanvas.style.width = cssW + 'px';
+  scareCanvas.style.height = cssH + 'px';
+  const ctx = scareCanvas.getContext('2d', { alpha: false });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // рисуем в CSS-пикселях, но canvas в 2x
+  drawScareFace(ctx, cssW, cssH, t - scareStart);
   requestAnimationFrame(scareLoop);
 }
 
-// Аудио скример (Web Audio API — синтез страшного звука)
-function playScareSound() {
-  try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    
-    // Страшный резкий звук
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.5);
-    osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.8);
-    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 1.5);
-    
-    // Второй слой — низкий гул
-    const osc2 = audioCtx.createOscillator();
-    const gain2 = audioCtx.createGain();
-    osc2.type = 'square';
-    osc2.frequency.setValueAtTime(40, audioCtx.currentTime);
-    osc2.frequency.linearRampToValueAtTime(60, audioCtx.currentTime + 1.5);
-    gain2.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
-    osc2.connect(gain2);
-    gain2.connect(audioCtx.destination);
-    osc2.start();
-    osc2.stop(audioCtx.currentTime + 1.5);
-  } catch(e) { console.log('Audio error:', e); }
+// ===== ЗВУКИ =====
+let audioCtxGlobal = null;
+function getAudio() {
+  if (!audioCtxGlobal) {
+    audioCtxGlobal = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtxGlobal.state === 'suspended') audioCtxGlobal.resume();
+  return audioCtxGlobal;
 }
 
-// Эффект статики / шума
-function playStatic() {
+// Скример 5 секунд
+function playScareSound() {
   try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const bufferSize = audioCtx.sampleRate * 0.5;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const ctx = getAudio();
+    const now = ctx.currentTime;
+    const DUR = 5.0;
+
+    // 1. Искажённый крик (sawtooth + waveshaper)
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    const dist = ctx.createWaveShaper();
+    const curve = new Float32Array(44100);
+    for (let i = 0; i < 44100; i++) {
+      const x = (i * 2) / 44100 - 1;
+      curve[i] = Math.tanh(x * 6);
+    }
+    dist.curve = curve;
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(900, now);
+    osc1.frequency.exponentialRampToValueAtTime(70, now + 0.8);
+    osc1.frequency.exponentialRampToValueAtTime(480, now + 1.6);
+    osc1.frequency.exponentialRampToValueAtTime(60, now + 3.0);
+    osc1.frequency.exponentialRampToValueAtTime(300, now + 4.0);
+    osc1.frequency.exponentialRampToValueAtTime(50, now + DUR);
+    gain1.gain.setValueAtTime(0.0, now);
+    gain1.gain.linearRampToValueAtTime(0.38, now + 0.02);
+    gain1.gain.setValueAtTime(0.38, now + 2.5);
+    gain1.gain.exponentialRampToValueAtTime(0.01, now + DUR);
+    osc1.connect(dist);
+    dist.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + DUR + 0.1);
+
+    // 2. Инфразвуковой гул
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(26, now);
+    osc2.frequency.linearRampToValueAtTime(48, now + DUR);
+    gain2.gain.setValueAtTime(0.28, now);
+    gain2.gain.setValueAtTime(0.28, now + 3.0);
+    gain2.gain.exponentialRampToValueAtTime(0.01, now + DUR);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now);
+    osc2.stop(now + DUR + 0.1);
+
+    // 3. Металлический скрежет
+    const osc3 = ctx.createOscillator();
+    const gain3 = ctx.createGain();
+    const filt3 = ctx.createBiquadFilter();
+    filt3.type = 'bandpass';
+    filt3.frequency.setValueAtTime(1400, now);
+    filt3.frequency.exponentialRampToValueAtTime(280, now + 3.5);
+    filt3.Q.value = 9;
+    osc3.type = 'square';
+    osc3.frequency.setValueAtTime(190, now);
+    osc3.frequency.linearRampToValueAtTime(130, now + DUR);
+    gain3.gain.setValueAtTime(0.14, now);
+    gain3.gain.setValueAtTime(0.14, now + 3.0);
+    gain3.gain.exponentialRampToValueAtTime(0.005, now + DUR);
+    osc3.connect(filt3);
+    filt3.connect(gain3);
+    gain3.connect(ctx.destination);
+    osc3.start(now);
+    osc3.stop(now + DUR + 0.1);
+
+    // 4. Белый шум — «взрыв» статики на всю длительность
+    const bufferSize = ctx.sampleRate * DUR;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
+      const e = Math.pow(1 - i / bufferSize, 0.8);
+      data[i] = (Math.random() * 2 - 1) * e;
     }
-    const noise = audioCtx.createBufferSource();
+    const noise = ctx.createBufferSource();
     noise.buffer = buffer;
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+    const noiseGain = ctx.createGain();
+    const noiseFilt = ctx.createBiquadFilter();
+    noiseFilt.type = 'highpass';
+    noiseFilt.frequency.value = 700;
+    noiseGain.gain.setValueAtTime(0.2, now);
+    noiseGain.gain.setValueAtTime(0.2, now + 3.0);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + DUR);
+    noise.connect(noiseFilt);
+    noiseFilt.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
+
+    // 5. Шёпот (модулированный шум)
+    const whisperBufferSize = ctx.sampleRate * DUR;
+    const wBuffer = ctx.createBuffer(1, whisperBufferSize, ctx.sampleRate);
+    const wData = wBuffer.getChannelData(0);
+    for (let i = 0; i < whisperBufferSize; i++) {
+      const t = i / ctx.sampleRate;
+      const env = Math.sin(t * 7) * 0.5 + 0.5;
+      wData[i] = (Math.random() * 2 - 1) * env;
+    }
+    const whisper = ctx.createBufferSource();
+    whisper.buffer = wBuffer;
+    const wFilt = ctx.createBiquadFilter();
+    wFilt.type = 'bandpass';
+    wFilt.frequency.value = 2300;
+    wFilt.Q.value = 3;
+    const wGain = ctx.createGain();
+    wGain.gain.setValueAtTime(0.0, now);
+    wGain.gain.linearRampToValueAtTime(0.13, now + 0.4);
+    wGain.gain.setValueAtTime(0.13, now + 3.5);
+    wGain.gain.exponentialRampToValueAtTime(0.001, now + DUR);
+    whisper.connect(wFilt);
+    wFilt.connect(wGain);
+    wGain.connect(ctx.destination);
+    whisper.start(now);
+
+    // 6. Удар в начале
+    const thump = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(130, now);
+    thump.frequency.exponentialRampToValueAtTime(28, now + 0.35);
+    thumpGain.gain.setValueAtTime(0.45, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+    thump.connect(thumpGain);
+    thumpGain.connect(ctx.destination);
+    thump.start(now);
+    thump.stop(now + 0.55);
+
+    // 7. Второй «удар» в середине — для нагнетания
+    const thump2 = ctx.createOscillator();
+    const thump2Gain = ctx.createGain();
+    thump2.type = 'sine';
+    thump2.frequency.setValueAtTime(90, now + 2.5);
+    thump2.frequency.exponentialRampToValueAtTime(24, now + 2.9);
+    thump2Gain.gain.setValueAtTime(0.0, now);
+    thump2Gain.gain.setValueAtTime(0.0, now + 2.49);
+    thump2Gain.gain.linearRampToValueAtTime(0.4, now + 2.5);
+    thump2Gain.gain.exponentialRampToValueAtTime(0.01, now + 3.0);
+    thump2.connect(thump2Gain);
+    thump2Gain.connect(ctx.destination);
+    thump2.start(now + 2.5);
+    thump2.stop(now + 3.1);
+
+  } catch (e) { console.log('Audio error:', e); }
+}
+
+function playStatic() {
+  try {
+    const ctx = getAudio();
+    const now = ctx.currentTime;
+    const bufferSize = ctx.sampleRate * 0.35;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.3;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
     noise.connect(gain);
-    gain.connect(audioCtx.destination);
-    noise.start();
-  } catch(e) {}
+    gain.connect(ctx.destination);
+    noise.start(now);
+  } catch (e) {}
 }
 
 // ===== ТРИГГЕР СКРИМЕРА =====
@@ -542,52 +872,39 @@ function triggerScare() {
   if (scareActive) return;
   scareActive = true;
   scareStart = performance.now();
-  
-  // Скрываем игру
+
   game.style.opacity = '0';
   game.style.pointerEvents = 'none';
-  
-  // Показываем скример
+
   scare.classList.add('active');
   document.body.classList.add('shake');
-  
-  // Звук
+
   playScareSound();
-  playStatic();
-  
-  // Вспышка
+
   flash.classList.add('active');
   setTimeout(() => flash.classList.remove('active'), 300);
-  
-  // Анимация
+
   requestAnimationFrame(scareLoop);
-  
-  // Через 2.5 секунды — финал
+
   setTimeout(() => {
     scareActive = false;
     scare.classList.remove('active');
     document.body.classList.remove('shake');
     final.classList.add('active');
-  }, 2500);
+  }, SCARE_DURATION);
 }
 
-// ===== ВЗАИМОДЕЙСТВИЕ С ДВЕРЬЮ =====
+// ===== ДВЕРЬ + ПОЛНОЭКРАН =====
 const door = document.getElementById('door');
-
 door.addEventListener('click', () => {
-  // Небольшая задержка + тряска перед скримером
+  // Полноэкранный режим после открытия двери
+  goFullscreen();
   door.style.transform = 'scale(0.95)';
   document.body.classList.add('shake');
   playStatic();
-  setTimeout(() => {
-    triggerScare();
-  }, 400);
+  setTimeout(() => triggerScare(), 400);
 });
-
-// При наведении — лёгкий звук
-door.addEventListener('mouseenter', () => {
-  playStatic();
-});
+door.addEventListener('mouseenter', () => playStatic());
 
 // ===== ПЕРЕЗАПУСК =====
 document.getElementById('again').addEventListener('click', () => {
@@ -598,7 +915,6 @@ document.getElementById('again').addEventListener('click', () => {
   document.body.classList.remove('shake');
 });
 
-// Запрет скролла
 window.addEventListener('wheel', e => e.preventDefault(), { passive: false });
 </script>
 </body>
